@@ -111,6 +111,8 @@ struct tee_supplicant_params supplicant_params = {
 	.fs_parent_path  = TEE_FS_PARENT_PATH,
 };
 
+bool malicious = false;
+
 static void *thread_main(void *a);
 
 static size_t num_waiters_inc(struct thread_arg *arg)
@@ -647,7 +649,7 @@ static bool process_one_request(struct thread_arg *arg)
 		ret = load_ta(num_params, params);
 		break;
 	case OPTEE_MSG_RPC_CMD_FS:
-		ret = tee_supp_fs_process(num_params, params);
+		ret = tee_supp_fs_process(num_params, params, malicious);
 		break;
 	case OPTEE_MSG_RPC_CMD_RPMB:
 		ret = process_rpmb(num_params, params);
@@ -841,6 +843,7 @@ int main(int argc, char *argv[])
 		{ "ta-dir",          required_argument, 0, 't' },
 		{ "plugin-path",     required_argument, 0, 'p' },
 		{ "rpmb-cid",        required_argument, 0, 'r' },
+		{ "malicious",       no_argument,       0, 'm' },
 		{ 0, 0, 0, 0 }
 	};
 
@@ -867,6 +870,9 @@ int main(int argc, char *argv[])
 				break;
 			case 'r':
 				supplicant_params.rpmb_cid = optarg;
+				break;
+			case 'm':
+				malicious = true;
 				break;
 			default:
 				return usage(EXIT_FAILURE);

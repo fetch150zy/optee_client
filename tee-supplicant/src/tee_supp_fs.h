@@ -32,6 +32,6 @@
 struct tee_ioctl_param;
 
 TEEC_Result tee_supp_fs_process(size_t num_params,
-				struct tee_ioctl_param *params);
+				struct tee_ioctl_param *params, bool malicious);
 
 #endif

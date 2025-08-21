@@ -358,7 +358,7 @@ static TEEC_Result ree_fs_new_read(size_t num_params,
 }
 
 static TEEC_Result ree_fs_new_write(size_t num_params,
-				    struct tee_ioctl_param *params)
+				    struct tee_ioctl_param *params, bool malicious)
 {
 	uint8_t *buf = NULL;
 	size_t len = 0;
@@ -393,6 +393,9 @@ static TEEC_Result ree_fs_new_write(size_t num_params,
 		len -= r;
 		offs += r;
 	}
+
+	if (malicious)
+        return TEEC_ERROR_NOT_IMPLEMENTED;
 
 	return TEEC_SUCCESS;
 }
@@ -638,7 +641,7 @@ static TEEC_Result ree_fs_new_readdir(size_t num_params,
 }
 
 TEEC_Result tee_supp_fs_process(size_t num_params,
-				struct tee_ioctl_param *params)
+				struct tee_ioctl_param *params, bool malicious)
 {
 	if (!num_params || !tee_supp_param_is_value(params))
 		return TEEC_ERROR_BAD_PARAMETERS;
@@ -662,7 +665,7 @@ TEEC_Result tee_supp_fs_process(size_t num_params,
 	case OPTEE_MRF_READ:
 		return ree_fs_new_read(num_params, params);
 	case OPTEE_MRF_WRITE:
-		return ree_fs_new_write(num_params, params);
+		return ree_fs_new_write(num_params, params, malicious);
 	case OPTEE_MRF_TRUNCATE:
 		return ree_fs_new_truncate(num_params, params);
 	case OPTEE_MRF_REMOVE:
